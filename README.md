@@ -13,7 +13,8 @@ A collection of configuration files for a modern, aesthetic, and productive **Ar
 | **Multiplexer**   | [Tmux](https://github.com/tmux/tmux) + [TPM](https://github.com/tmux-plugins/tpm) · [Herdr](https://herdr.dev) (modern workspace/multiplexer) |
 | **Launcher**      | [Walker](https://github.com/abenz1267/walker) + [Elephant](https://github.com/abenz1267/elephant) (data provider service)                     |
 | **File Manager**  | [Yazi](https://yazi-rs.github.io/) (terminal) + Nautilus (GUI)                                                                                |
-| **Notifications** | [SwayNC](https://github.com/ErikReider/SwayNotificationCenter)                                                                                |
+| **Git / Docker**  | [Lazygit](https://github.com/jesseduffield/lazygit) + [Lazydocker](https://github.com/jesseduffield/lazydocker) (TUI, Catppuccin-themed)       |
+| **Notifications** | [SwayNC](https://github.com/ErikReider/SwayNotificationCenter) + [SwayOSD](https://github.com/ErikReider/SwayOSD) (volume/brightness OSD)   |
 | **Screen Lock**   | [Hyprlock](https://github.com/hyprwm/hyprlock) (blurred current wallpaper, profile pic, clock/date)                                           |
 | **Idle Daemon**   | [Hypridle](https://github.com/hyprwm/hypridle)                                                                                                |
 | **Power Menu**    | [Wlogout](https://github.com/ArtsyMacaw/wlogout) (lock/hibernate/logout/shutdown/suspend/reboot)                                              |
@@ -26,20 +27,22 @@ A collection of configuration files for a modern, aesthetic, and productive **Ar
 
 Everything below lives in this repo and is applied via `stow .`:
 
-- **`.config/hypr/`** — `hyprland.lua` (real entrypoint) + `hyprland.conf`, `hypridle.conf`, `hyprlock.conf`, `hyprpaper.conf`, `monitors.conf`, `workspaces.conf`
+- **`.config/hypr/`** — `hyprland.lua` (real entrypoint) + `hyprland.conf` (legacy fallback), `monitors.lua`/`workspaces.lua` split config, `hypridle.conf`, `hyprlock.conf`, `hyprpaper.conf`
 - **`.config/hyprlock/`** — `colors.conf` (Catppuccin palette) + `layout.conf` (wallpaper/clock/profile-pic layout)
 - **`.config/waybar/`** — `config.jsonc` + auto-loading `modules/*.jsonc`, styling split into `tokens/*.css`
-- **`.config/kitty/`** — `kitty.conf` + Catppuccin theme files
-- **`.config/walker/`** — app launcher `config.toml` + 22 CSS themes under `themes/`
+- **`.config/kitty/`** — `kitty.conf` + `current-theme.conf` (Catppuccin Mocha) + `dark-theme.auto.conf`
+- **`.config/walker/`** — app launcher `config.toml` (theme `06_raycasttheme`) + 22 CSS themes under `themes/`
 - **`.config/yazi/`** — Catppuccin-mocha `theme.toml`
-- **`.config/calcure/`** — `config.ini` + CSV data files (calendar/tasks/journal)
+- **`.config/calcure/`** — `config.ini` + CSV data files (`events.csv`, `tasks.csv`)
 - **`.config/wlogout/`** — power menu `layout` + `style.css`
 - **`.config/easyeffects/`** — EQ/limiter/etc presets under `db/`
 - **`.config/fastfetch/`** — `config.jsonc`
 - **`.config/herdr/`** — `config.toml` (prefix `ctrl+s`, tmux-style bindings)
-- **`.config/waypaper/`** — `config.ini` (hyprpaper backend)
+- **`.config/waypaper/`** — `config.ini` (hyprpaper backend, `update-wallpaper` post-hook)
+- **`.config/lazygit/`** — `config.yml` (Catppuccin Mocha borders/selection)
+- **`.config/lazydocker/`** — `config.yml`
 - **`.local/scripts/`** — `screenshot`, `screen-recorder-toggle`, `battery-notify`, `tmux-sessionizer`, `herdr-sessionizer`, `update-wallpaper` (on `$PATH`)
-- **dotfiles** — `.zshrc`, `.bashrc`, `.tmux.conf`, `.gitignore`
+- **dotfiles** — `.zshrc`, `.bashrc`, `.tmux.conf`, `.gitignore` (ignores `AGENTS.md`, logs, `current_wallpaper`)
 
 ## 📁 Structure
 
@@ -50,10 +53,12 @@ Everything below lives in this repo and is applied via `stow .`:
 │   ├── easyeffects/    # Audio presets (EQ, limiter, etc.)
 │   ├── fastfetch/      # System info
 │   ├── herdr/          # Modern multiplexer / agent workspaces
-│   ├── hypr/           # Hyprland, Hypridle, Hyprlock, Hyprpaper
+│   ├── hypr/           # Hyprland config (lua entrypoint + monitors/workspaces)
 │   ├── hyprlock/       # Lock layout + colors
-│   ├── kitty/          # Terminal config & themes
-│   ├── walker/         # Application launcher (config + themes)
+│   ├── kitty/          # Terminal config & Catppuccin theme
+│   ├── lazydocker/     # Docker TUI config
+│   ├── lazygit/        # Git TUI config
+│   ├── walker/         # Application launcher (config + 22 themes)
 │   ├── waybar/         # Modular status bar (modules/ + tokens/)
 │   ├── waypaper/       # Wallpaper GUI config
 │   ├── wlogout/        # Power menu (layout + style)
@@ -73,6 +78,7 @@ Everything below lives in this repo and is applied via `stow .`:
 | `hyprland`            | Wayland compositor                                    |
 | `waybar`              | Status bar                                            |
 | `kitty`               | Terminal emulator                                     |
+| `brave`               | Default browser (`$mod+Shift+Return`)                 |
 | `walker` + `elephant` | Application launcher + shared data provider           |
 | `yazi`                | Terminal file manager                                 |
 | `hyprlock`            | Screen locker                                         |
@@ -81,9 +87,11 @@ Everything below lives in this repo and is applied via `stow .`:
 | `waypaper`            | Wallpaper GUI picker                                  |
 | `wlogout`             | Power menu (logout/shutdown/suspend/reboot/hibernate) |
 | `calcure`             | Terminal calendar & journal                           |
+| `swayosd`             | Volume / brightness on-screen display                 |
+| `cliphist`            | Clipboard history (`$mod+V`)                          |
 | `lazygit`             | Git TUI                                               |
 | `lazydocker`          | Docker TUI (`$mod+Shift+D`)                           |
-| `nwg-displays`        | Display/portrait config GUI (`$mod+D`)                |
+| `nwg-displays`        | Display/portrait config GUI (`$mod+ALT+D`)            |
 | `obsidian`            | Markdown notes                                        |
 | `easyeffects`         | Audio equalizer / effects                             |
 | `fastfetch`           | System info fetching                                  |
@@ -101,10 +109,11 @@ Many configs and scripts call out to these binaries on the live machine:
 | `swaync` / `swaync-client`                | Notifications (Waybar tray + notifications)                    |
 | `nm-applet` / `nmcli`                     | Network applet (autostart, Waybar network)                     |
 | `blueman` / `rfkill`                      | Bluetooth manager (Waybar)                                     |
-| `pipewire` / `wireplumber` / `pulseaudio` | Audio (Waybar `pulseaudio`, media keys)                        |
+| `pipewire` / `wireplumber` / `pulseaudio` | Audio (Waybar `pulseaudio`, SwayOSD, media keys)               |
 | `pavucontrol`                             | Audio mixer (Waybar audio on-click)                            |
 | `playerctl`                               | Media controls                                                 |
-| `brightnessctl`                           | Backlight keys + Waybar slider                                 |
+| `brightnessctl`                           | Backlight fallback + Waybar slider                             |
+| `cliphist` + `wl-paste`                   | Clipboard history (`$mod+V`) and clipboard watching            |
 | `hyprshot`                                | Screenshots                                                    |
 | `grim` + `slurp` + `wl-copy`              | Screenshot/recording script capture/copy                       |
 | `satty`                                   | Screenshot annotation (region/output)                          |
@@ -121,8 +130,8 @@ Many configs and scripts call out to these binaries on the live machine:
 ### Fonts & icons
 
 - **JetBrainsMono Nerd Font** — required across Waybar, Kitty, Walker, Hyprlock
-- **SF Pro Display** — used by one Hyprlock layout
-- **Tela-circle-dark** — icon theme referenced by the Waybar tray
+- **SF Pro Display** — used by the Hyprlock date label
+- **Tela-circle-dark** / **Tela-circle** — icon theme SVGs referenced by the Waybar tray
 
 ### Zsh plugins (sourced from `~/.zsh/`)
 
@@ -144,7 +153,7 @@ Designed for **Arch Linux**. Install the core packages listed above, then:
 
 ```bash
 # Clone to your home directory
-git clone https://github.com/abdelrazik/dotfiles ~/.dotfiles
+git clone https://github.com/AhmadAbdelrazik/dotfiles ~/.dotfiles
 cd ~/.dotfiles
 
 # Symlink everything into place with GNU Stow
@@ -156,12 +165,15 @@ On the live machine, edits made here apply through the symlinks — restart Wayb
 ## ✨ Features
 
 - **Modular Waybar** — module definitions auto-load per-file from `modules/*.jsonc`; add a module by creating a file and referencing its id in `config.jsonc`. Styling lives in `tokens/`.
+- **Hyprland Lua config** — `hyprland.lua` is the live entrypoint (Hyprland 0.55+); `hyprland.conf` is kept as a legacy fallback, and monitors/workspaces are split into `monitors.lua` / `workspaces.lua`.
 - **Lock screen** — single Hyprlock layout (`hyprlock.conf` → `colors.conf` + `layout.conf`) showing a blurred version of the current wallpaper, profile photo, clock/date, and keyboard layout.
-- **Walker launcher** — powered by the Elephant data-provider service; prefixes for quickly scoping searches (`;` providers, `>` runner, `/` files, `.` symbols, `!` todo, `%` bookmarks, `=` calc, `@` web search, `:` clipboard, `$` windows).
-- **Herdr + tmux-sessionizer** — rapid project switching into either a Herdr workspace (`herdr-sessionizer`, bound to `Ctrl+F`) or a tmux session (`tmux-sessionizer`).
+- **Walker launcher** — powered by the Elephant data-provider service; prefixes for quickly scoping searches (`;` providers, `>` runner, `/` files, `.` symbols, `!` todo, `%` bookmarks, `=` calc, `@` web search, `:` clipboard, `$` windows). Ships with 22 selectable themes (current: `06_raycasttheme`).
+- **Herdr + tmux-sessionizer** — rapid project switching into either a Herdr workspace (`herdr-sessionizer`, bound to `Ctrl+F` in zsh) or a tmux session (`tmux-sessionizer`, bound to `prefix + f`).
 - **Docker TUI** — Lazydocker in Kitty, bound to `$mod+Shift+D`.
 - **Screen recording** — `screen-recorder-toggle` (bound to `$mod+Print`) records with `wf-recorder`, letting you choose PC/mic/no audio.
-- **Theming** — Catppuccin Mocha throughout (Waybar, Kitty, Walker, Yazi, Tmux, Hyprlock, Calcure).
+- **Clipboard history** — `cliphist` captures text and images; `$mod+V` opens Walker scoped to the clipboard provider.
+- **Wallpaper pipeline** — Waypaper picks a wallpaper for Hyprpaper and rewrites `~/.config/hypr/current_wallpaper`, which Hyprlock uses as its blurred background.
+- **Theming** — Catppuccin Mocha throughout (Waybar, Kitty, Walker, Yazi, Tmux, Hyprlock, Calcure, Lazygit).
 - **Battery notifications** — `battery-notify` monitors charge and warns at 25% / 10%.
 
 ## ⌨️ Keybindings
@@ -177,8 +189,8 @@ On the live machine, edits made here apply through the symlinks — restart Wayb
 - `$mod + Space` — Application launcher (Walker)
 - `$mod + Shift + F` — File manager (Nautilus)
 - `$mod + C` — Calendar (Calcure in Kitty)
-- `$mod + D` — Display / monitor settings (nwg-displays)
-- `$mod + Shift + O` — Obsidian (Markdown notes)
+- `$mod + ALT + D` — Display / monitor settings (nwg-displays)
+- `$mod + O` — Obsidian (Markdown notes)
 - `$mod + Shift + D` — Docker TUI (Lazydocker in Kitty)
 - `$mod + T` — Toggle floating
 - `$mod + R` — Resize mode (arrow keys)
@@ -202,17 +214,18 @@ On the live machine, edits made here apply through the symlinks — restart Wayb
 
 ### Media & system
 
-- `Print` — Screenshot region; `Shift + Print` — output (via `hyprshot`/`satty`)
+- `Print` — Screenshot region; `Shift + Print` — output (via `hyprshot` → `satty`)
 - `$mod + Print` — Screen recording toggle
 - `$mod + N` — Toggle notifications; `$mod + Shift + N` — clear; `$mod + Ctrl + N` — toggle DND
-- `XF86AudioRaiseVolume` / `Lower` / `Mute` — Volume (via `wpctl`)
+- `XF86AudioRaiseVolume` / `Lower` / `Mute` — Volume (via `swayosd-client`)
 - `XF86MicMute` — Microphone mute toggle
-- `XF86MonBrightnessUp` / `Down` — Brightness (via `brightnessctl`)
+- `XF86MonBrightnessUp` / `Down` — Brightness (via `swayosd-client`)
 - `XF86AudioNext` / `Play` / `Pause` / `Prev` — Media (via `playerctl`)
 
 ### Productivity (shell)
 
 - `Ctrl + F` — `herdr-sessionizer` (opens a Herdr workspace for a project)
+- `prefix + f` — `tmux-sessionizer` inside tmux (prefix is `Ctrl + S`)
 - `Ctrl + Space` — accept zsh autosuggestion
 - `Ctrl + Left/Right` — word jump in Kitty/Zsh
 
