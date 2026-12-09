@@ -73,7 +73,8 @@ hl.config({
 		},
 
 		resize_on_border = false,
-		allow_tearing = false,
+		-- Required for the `immediate` window rule (e.g. cs2) to actually tear
+		allow_tearing = true,
 		layout = "dwindle",
 	},
 
@@ -206,7 +207,7 @@ hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(terminal .. " -e " .. calendar))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(displayMonitor))
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(displayMonitor))
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(terminal .. " -e lazydocker"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(obsidian))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprpicker -a -f hex"))
@@ -373,4 +374,13 @@ hl.window_rule({
 
 	move = "20 monitor_h-120",
 	float = true,
+})
+
+-- Counter-Strike 2: open fullscreen and allow tearing
+hl.window_rule({
+	name = "cs2",
+	match = { class = "^(cs2)$" },
+
+	fullscreen = true,
+	immediate = true,
 })
